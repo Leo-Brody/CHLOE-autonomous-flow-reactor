@@ -1,0 +1,21 @@
+# Python packages for the reactor PC (controllers, ReportWatcher, hardware drivers).
+# Install with:  pip install -r requirements-reactor-pc.txt
+#
+# Also required, but NOT installed by pip:
+#   - NI-DAQmx driver (or NI-DAQmx Runtime) from NI, for the valves and the pressure
+#     transmitter. The nidaqmx package below is only the Python wrapper.
+
+
+# Hardware drivers
+nidaqmx==1.7.0          # valve_control.py, pressure_control.py
+minimalmodbus==2.1.1    # furnace_control.py (Love 16B, Modbus RTU)
+pyserial==3.5         # mfc_control.py, legato_control.py; also required by minimalmodbus
+
+# ReportWatcher
+openpyxl==3.1.5         # report_watcher.py (Excel mirror of the results CSV)
+
+# Bayesian optimization (controller_bo.py) and Ergun calibration (ergun_pressure_calibration.py)
+numpy==2.4.4            # GP-prediction grid search; Ergun fit statistics
+scipy==1.17.1            # scipy.optimize.nnls (Ergun fit); also required by scikit-optimize
+scikit-optimize==0.10.2  # Optimizer, Real (Gaussian-process BO); also installs scikit-learn
+scikit-learn==1.8.0      # Gaussian process model used by scikit-optimize
