@@ -11,6 +11,7 @@ so you can check them. Items the code does not record are listed under
 ## Contents
 
 - [Overview](#overview)
+- [Flow diagram](#flow-diagram)
 - [Reactors and gas paths](#reactors-and-gas-paths)
 - [Mass flow controllers (Aalborg SDPROC)](#mass-flow-controllers-aalborg-sdproc)
 - [Furnace controller (Love 16B)](#furnace-controller-love-16b)
@@ -40,16 +41,34 @@ top of the driver.
 
 ---
 
+## Flow diagram
+
+![CHLOE gas-flow schematic](img/chloe-flow-diagram.svg)
+
+Gas flows from the MFCs (right) through the valve panels to the furnace (left). Valve
+numbers match the [channel map](#channel-map). Dashed grey parts are used only in
+dual-bed mode, which lives on a separate branch.
+
+---
+
 ## Reactors and gas paths
 
-- **Two reactors sit in the same furnace**, so they share one temperature setpoint.
-- **Reactor 1** is fed by the `cDAQ1` valve panel and can receive N2, H2, n-butane, and
-  CH4. **Reactor 2** is fed by the `cDAQ2` panel (valve names ending in `-2`) and can
-  receive N2 and H2 only.
-- Each gas has one MFC. N2 and H2 are split to both panels after their MFCs.
-- Syringe pump 1 joins the reactor-1 line; pump 2 joins the reactor-2 line.
-- Every OFAT, BO, and fixed-conditions experiment uses **reactor 1**. The reactor-2 and
-  dual-reactor valve states exist in the valve driver but no controller uses them yet.
+- **Normal operation uses one reactor (reactor 1)** in the furnace. Every OFAT, BO, and
+  fixed-conditions experiment in this branch runs on reactor 1.
+- **A second reactor (reactor 2) is installed only for dual-bed operation**, which is
+  developed on a separate branch. Both reactors then sit in the same furnace and share one
+  temperature setpoint.
+- **Reactor 1** is fed by the bottom valve panel (`cDAQ1`): N2, H2, and the hydrocarbon
+  line (n-butane, CH4). **Reactor 2** is fed by the top valve panel (`cDAQ2`, valve names
+  ending in `-2`): N2 and H2 only.
+- Each gas has one MFC. The N2 and H2 lines split to both panels after their MFCs.
+- n-butane and CH4 join after their 2-way valves and share one 3-way valve (#6).
+- On the reactor-1 feed line, after the valve panel, sit the pressure transmitter and
+  then the syringe pump 1 junction. Syringe pump 2 joins the reactor-2 line.
+- The reactor outlet goes to the exhaust. Where the GC samples it is not yet documented.
+- **The valve driver requires both cDAQ chassis**, also in single-reactor operation: the
+  run stops at startup if `cDAQ2` is missing. The reactor-2 valves stay de-energized
+  (shut / to vent) in every state the controllers in this branch use.
 
 ---
 
@@ -134,16 +153,16 @@ vent). Losing power to a chassis de-energizes its relays.
 | 3 | `H2_3way` | Mod1H3 | `cDAQ1Mod1/port0/line3` | 3-way | 1 |
 | 4 | `butane_2way` | Mod2B2 | `cDAQ1Mod2/port0/line0` | 2-way | 1 |
 | 5 | `methane_2way` | Mod2M2 | `cDAQ1Mod2/port0/line1` | 2-way | 1 |
-| 6 | `hydrocarbon_3way` | Mod2G3 | `cDAQ1Mod2/port0/line2` | 3-way (n-butane / CH4 line) | 1 |
-| 7 | `N2_2way-2` | Mod7N2 | `cDAQ2Mod7/port0/line0` | 2-way | 2 |
-| 8 | `N2_3way-2` | Mod7N3 | `cDAQ2Mod7/port0/line1` | 3-way | 2 |
-| 9 | `H2_2way-2` | Mod7H2 | `cDAQ2Mod7/port0/line2` | 2-way | 2 |
-| 10 | `H2_3way-2` | Mod7H3 | `cDAQ2Mod7/port0/line3` | 3-way | 2 |
+| 6 | `hydrocarbon_3way` | Mod2G3 | `cDAQ1Mod2/port0/line2` | 3-way (hydrocarbon line) | 1 |
+| 7 | `N2_2way-2` | Mod7N2 | `cDAQ2Mod7/port0/line0` | 2-way | 2 (dual-bed only) |
+| 8 | `N2_3way-2` | Mod7N3 | `cDAQ2Mod7/port0/line1` | 3-way | 2 (dual-bed only) |
+| 9 | `H2_2way-2` | Mod7H2 | `cDAQ2Mod7/port0/line2` | 2-way | 2 (dual-bed only) |
+| 10 | `H2_3way-2` | Mod7H3 | `cDAQ2Mod7/port0/line3` | 3-way | 2 (dual-bed only) |
 
 ### Valve states
 
 ■ = energized, · = de-energized. Columns are the channel numbers above. Generated from
-`valve_control.py`; run `python valve_control.py` to print the same table from the code.
+`valve_control.py`; `python valve_control.py` prints the same states from the code (valves as rows), without touching the hardware.
 
 | State | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -170,13 +189,14 @@ vent). Losing power to a chassis de-energizes its relays.
 | `OPEN_VALVES` | Any condition with N2 setpoint > 0 |
 | `NITROGEN_CLOSE` | Any condition with N2 setpoint = 0 (N2 3-way to vent; N2 2-way stays open) |
 | `CLOSE_VALVES_OTHER_THAN_N2` | Shutdown Mode, and `ValveController.close()` on exit |
-| `DUAL_RED_*`, `MODE1_*`, `MODE2_*` | Not used by any controller yet (dual-reactor operation) |
+| `DUAL_RED_*`, `MODE1_*`, `MODE2_*` | Not used in this branch; dual-bed mode (separate branch) |
 
 Notes on the states, as defined in the code:
 
-- **No state energizes the CH4 2-way valve (#5).** With the current states, a CH4 setpoint
-  above zero does not reach reactor 1, although the trigger metadata records it as
-  commanded.
+- **No state energizes the CH4 2-way valve (#5).** CH4 is not used in this branch: keep
+  every CH4 setpoint at 0. A CH4 setpoint above zero would not reach the reactor, yet the
+  trigger metadata would record it as flowing, and the low-flow check does not cover CH4.
+  The carburization branch adds a valve state that opens #5.
 - `MODE1` and `DUAL_RED` are currently identical.
 
 ### Fail-safe behavior
@@ -201,7 +221,7 @@ Notes on the states, as defined in the code:
 | Conversion | `psig = (I_A − 0.004) × 2142.8` (from the legacy LabVIEW VI) |
 | Implied span | 0 psig at 4 mA to 34.3 psig at 20 mA |
 | Recorded as | psia = psig + 14.7 (key `pressure_psi`) |
-| Location | Upstream of the reactor bed |
+| Location | Reactor-1 feed line, after the valve panel and before the syringe pump 1 junction (see the [flow diagram](#flow-diagram)) |
 
 **Limitations.**
 - A broken current loop reads 0 mA, which converts to −8.6 psig (6.1 psia). The software
@@ -217,7 +237,7 @@ Notes on the states, as defined in the code:
 
 | Setting | Value |
 |---|---|
-| Ports | `PUMP_PORTS`: pump 1 = `COM5` (reactor-1 line), pump 2 = `COM3` (reactor-2 line); **not yet confirmed** |
+| Ports | `PUMP_PORTS`: pump 1 = `COM5` (reactor-1 line), pump 2 = `COM3` (reactor-2 line, dual-bed only); **not yet confirmed** |
 | Serial | 115200 baud, 8 data bits, no parity, 2 stop bits; ASCII, carriage-return terminated |
 | Default syringe inner diameter | 9.525 mm (`DEFAULT_SYRINGE_DIAMETER_MM`); set the real diameter with `set_syringe_diameter()` |
 
@@ -305,8 +325,7 @@ The ReportWatcher converts SCCM to mol/min with 22.4 L/mol (`MOLAR_FLOW_CONVERSI
 
 The code does not contain the following. Add them here when available:
 
-- Plumbing diagram (MFCs → valves → reactors → GC / vent), including where the pressure
-  transmitter sits relative to the 2-way valves.
+- Where the GC samples the reactor exhaust, and the line from the exhaust to the GC.
 - Physical labels of the valves, if they differ from the DAQ labels.
 - Gas cylinders and regulators: purity, delivery pressure.
 - MFC gas calibration: which gas each MFC is calibrated for, and any gas correction factor.
