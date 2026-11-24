@@ -77,6 +77,14 @@ flowchart LR
     RW -- "_watcher_state.json<br/>(acknowledgement)" --> C
 ```
 
+### Gas flow
+
+![CHLOE gas-flow schematic: MFCs, valve panels, pressure transmitter, syringe pumps, and furnace](docs/img/chloe-flow-diagram.svg)
+
+Gas flows from the MFCs (right) through the valve panels to the reactor in the furnace
+(left). Dashed grey parts are used only in dual-bed mode (separate branch). Valve numbers
+match the channel map in [`docs/hardware.md`](docs/hardware.md#channel-map).
+
 ### GC trigger / acknowledgement handshake
 
 Each GC measurement is one **trigger / acknowledgement pair**, identified by a unique
