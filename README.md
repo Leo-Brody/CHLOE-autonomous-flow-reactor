@@ -133,6 +133,7 @@ chloe-autonomous-flow-reactor/
     ├── macro_runner.py        # records job metadata, sends the ChemStation macro
     ├── gc_data_processing.py  # ChemStation report -> processed JSON
     ├── standby_watcher.py     # detects standby triggers, puts the GC in standby
+    ├── standby_macro_runner.py     # sends RunStandby macro
     ├── chemstation_auto_ok.ahk  # AutoHotkey: confirms the "Load Sequence: 8890" dialog
     └── chemstation_macros/    # copy into ChemStation's CORE folder (see Requirements)
         ├── RunAutoGCSequence.mac   # acquisition macro sent for each GC trigger
