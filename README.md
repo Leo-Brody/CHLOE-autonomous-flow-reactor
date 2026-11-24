@@ -423,6 +423,7 @@ method so every relevant peak is identified and integrated.
 **Both PCs**
 - The direct Ethernet link is up and all shared folders are reachable.
 - No Windows Update is scheduled during the run.
+- `Job Files` contains no leftover `*_RUNGC.json` (see [Start the GC PC](#start-the-gc-pc)).
 
 ### Bench checks (no run started)
 
@@ -441,7 +442,11 @@ method so every relevant peak is identified and integrated.
 2. Double-click `gc_pc\chemstation_auto_ok.ahk` to start it (a green "H" icon appears in
    the system tray). Leave it running for the whole campaign; without it, each GC run
    waits at the "Load Sequence: 8890" dialog until someone clicks OK. Be sure to click "pause script" when no longer using it.
-3. Open a terminal **in the `gc_pc/` folder** and run:
+3. Check that `Job Files` on the reactor PC (`C:\Scripts\LabVIEW control\Job Files`)
+   contains no `*_RUNGC.json`. The Jobs-Watcher runs every trigger it finds when it starts,
+   including triggers left over from an earlier run. Move any you find into a subfolder
+   such as `Job Files\_stale`.
+4. Open a terminal **in the `gc_pc/` folder** and run:
 
    ```
    python launch_gc_scripts.py
@@ -487,9 +492,9 @@ Drop an empty file with one of these names into `Processed-Files\Intervention\`:
 |---|---|---|
 | `pause.flag` | At a condition boundary: between conditions (fixed), before each candidate or reference visit (OFAT), or before each iteration (BO) | Holds the reactor at its current setpoints; the GC is free for other users. Auto-resumes after `PAUSE_MAX_S` (default 6 h) to limit catalyst aging. |
 | `resume.flag` | While paused | Continues the campaign. Optimizer / OFAT state is unchanged. |
-| `retry.flag` | While a GC acknowledgement is awaited (OFAT, BO); during the extended wait only (fixed conditions) | Drops a new trigger for the same condition and replicate with a new `run_id`, and deletes the abandoned trigger file if it has not been consumed. **Use it only if the GC run for the abandoned trigger did not start** (see [Known limitations](#known-limitations)). |
+| `retry.flag` | While a GC acknowledgement is awaited (normal wait and extended wait) | Drops a new trigger for the same condition and replicate with a new `run_id`, and deletes the abandoned trigger file if it has not been consumed. **Use it only if the GC run for the abandoned trigger did not start** (see [Known limitations](#known-limitations)). |
 | `extend.flag` | During the extended wait | Pushes the auto-shutdown deadline back by `GC_ACK_EXTENDED_MAX_S`. |
-| `shutdown.flag` | While a GC acknowledgement is awaited (OFAT, BO); during the extended wait only (fixed conditions) | Enters Shutdown Mode immediately. |
+| `shutdown.flag` | While a GC acknowledgement is awaited (normal wait and extended wait) | Enters Shutdown Mode immediately. |
 
 **Late acknowledgements.** If no acknowledgement arrives within `GC_ACK_TIMEOUT_S`
 (default 30 min), the controller sends a Telegram alert and waits up to
@@ -498,13 +503,12 @@ with a reminder every 30 min. Reactor conditions do not change during the wait. 
 acknowledgement arrives, the campaign continues with no data loss. If nothing resolves
 it, the controller enters Shutdown Mode.
 
-In the OFAT and BO controllers, `retry.flag` and `shutdown.flag` take effect within about a
+In all three controllers, `retry.flag` and `shutdown.flag` take effect within about a
 second at any point while a GC acknowledgement is awaited, so there is no need to wait
-for the timeout when you already know a GC run failed. These controllers also delete
-`retry.flag`, `extend.flag`, and `shutdown.flag` whenever they drop a new trigger, so a
-flag always applies to the current trigger. In the fixed-conditions controller the three
-flags are read only during the extended wait. `extend.flag` is read only during the
-extended wait in all controllers.
+for the timeout when you already know a GC run failed. `extend.flag` is read only during
+the extended wait. The controllers delete `retry.flag`, `extend.flag`, and
+`shutdown.flag` whenever they drop a new trigger, so a flag always applies to the current
+trigger; a flag dropped before a trigger is discarded.
 
 No flag is read while the furnace ramps, during the GC delay, or for the rest of a hold
 after its last acknowledgement.
