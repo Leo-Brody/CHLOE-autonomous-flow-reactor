@@ -154,7 +154,7 @@ def acquire_process_lock(lock_path: Path):
         msvcrt.locking(lock_f.fileno(), msvcrt.LK_NBLCK, 1)
     except OSError:
         lock_f.close()
-        raise RuntimeError("Another LabVIEW controller instance is already running")
+        raise RuntimeError("Another controller instance is already running")
     return lock_f
 
 def release_process_lock(lock_f) -> None:
