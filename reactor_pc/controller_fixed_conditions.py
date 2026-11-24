@@ -7,9 +7,9 @@ from valve_control import ValveController
 from pressure_control import PressureController
 
 """
---------------------------------------------------------------------------------------------------------------
-Closed-loop Heterogeneous Learning and Optimization Experimentation (CHLOE): Fixed Conditions (Non-Sequential)
---------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------
+Closed-loop Heterogeneous-catalytic Learning and Optimization Experimenter (CHLOE): Fixed Conditions (Non-Sequential)
+---------------------------------------------------------------------------------------------------------------------
 --------
 OVERVIEW
 --------
@@ -61,11 +61,12 @@ NOT change their setpoints; they hold at the last commanded values.
 -----------------------
 GC ACK FAILURE HANDLING
 -----------------------
-When a GC acknowledgement is not received within GC_ACK_TIMEOUT_S of a trigger (e.g., ChemStation has frozen):
-- A Telegram alert is sent to the configured bot/chat, and the controller enters an extended wait of up to GC_ACK_EXTENDED_MAX_S.
-- During the extended wait, the operator resolves the GC-side issue and drops one of three flag files into the shared "Intervention" folder
-  (typically via the GC PC launcher script): "retry.flag" makes the controller drop a fresh trigger for the same condition/replicate with a new
-  run_id; "extend.flag" pushes the deadline back; "shutdown.flag" sends the reactor to Shutdown Mode immediately.
+- "retry.flag" (drop a fresh trigger for the same condition/replicate with a new run_id) and "shutdown.flag" (Shutdown Mode now) dropped
+  into the shared "Intervention" folder are acted on within about a second, both while waiting normally for an acknowledgement and during
+  the extended wait.
+- When a GC acknowledgement is not received within GC_ACK_TIMEOUT_S of a trigger (e.g., ChemStation has frozen), a Telegram alert is sent
+  and the controller enters an extended wait of up to GC_ACK_EXTENDED_MAX_S. "extend.flag" pushes that deadline back.
+- These three flags are cleared whenever a new trigger is dropped, so a flag always refers to the current trigger.
 - If a late acknowledgement arrives on its own, the campaign continues with no data loss.
 - If nothing resolves the failure before the hard deadline, the controller enters Shutdown Mode.
 
@@ -154,7 +155,7 @@ def acquire_process_lock(lock_path: Path):
         msvcrt.locking(lock_f.fileno(), msvcrt.LK_NBLCK, 1)
     except OSError:
         lock_f.close()
-        raise RuntimeError("Another controller instance is already running")
+        raise RuntimeError("Another LabVIEW controller instance is already running")
     return lock_f
 
 def release_process_lock(lock_f) -> None:
@@ -405,6 +406,57 @@ def watcher_last_seen_run_id() -> str:
     except Exception:
         return ""
 
+def _check_pretimeout_intervention(*, expected_run_id: str,
+                                    condition_id: str, replicate: int) -> None:
+    """Polled by wait_for_ack on every iteration so that retry.flag or
+    shutdown.flag dropped during the NORMAL (pre-timeout) wait take effect
+    within poll_s instead of being deferred to the GC_ACK_TIMEOUT_S boundary.
+    extend.flag is intentionally NOT polled here — there's no deadline to
+    extend until the initial timeout has actually fired.
+
+    Returns normally if no actionable flag is present. Otherwise raises
+    GCRetryRequested (retry) or RuntimeError (shutdown), matching the
+    semantics of the equivalent branches in _wait_for_ack_extended. The
+    log/Telegram messages identify this as the pre-timeout path so the
+    audit trail records whether the intervention bypassed or rode the
+    extended-wait machinery."""
+    shutdown_flag = INTERVENTION_DIR / "shutdown.flag"
+    retry_flag    = INTERVENTION_DIR / "retry.flag"
+
+    # Shutdown takes priority — a shutdown request overrides any concurrent
+    # retry request, same priority order as _wait_for_ack_extended.
+    if shutdown_flag.exists():
+        try: shutdown_flag.unlink()
+        except Exception: pass
+        send_telegram_alert(
+            f"[Reactor] Operator-requested shutdown during normal ACK wait "
+            f"(condition={condition_id}, rep={replicate}, "
+            f"run_id={expected_run_id})."
+        )
+        log(f"[GC ACK] shutdown.flag detected during normal wait "
+            f"(run_id={expected_run_id}). Raising for shutdown_mode.")
+        raise RuntimeError(
+            f"GC ACK Manual Shutdown: operator dropped shutdown.flag during "
+            f"normal wait for run_id={expected_run_id}."
+        )
+
+    if retry_flag.exists():
+        try: retry_flag.unlink()
+        except Exception: pass
+        send_telegram_alert(
+            f"[Reactor] Operator-requested retry during normal ACK wait "
+            f"(condition={condition_id}, rep={replicate}). Dropping new trigger."
+        )
+        log(
+            f"[GC ACK] retry.flag detected during normal wait. Abandoning "
+            f"run_id={expected_run_id}; caller will drop fresh trigger for "
+            f"condition_id={condition_id}, rep={replicate}."
+        )
+        raise GCRetryRequested(
+            f"Operator requested retry during normal wait for "
+            f"run_id={expected_run_id}."
+        )
+
 def _wait_for_ack_extended(*, expected_run_id: str, last_trigger_epoch: float,
                            baseline_epoch: float, initial_timeout_s: float,
                            condition_id: str, replicate: int):
@@ -431,12 +483,8 @@ def _wait_for_ack_extended(*, expected_run_id: str, last_trigger_epoch: float,
     retry_flag    = INTERVENTION_DIR / "retry.flag"
     shutdown_flag = INTERVENTION_DIR / "shutdown.flag"
 
-    # Clear any stale flag files from a prior intervention session
-    for f in (extend_flag, retry_flag, shutdown_flag):
-        try:
-            if f.exists(): f.unlink()
-        except Exception:
-            pass
+    # Flags are cleared when each trigger is dropped (drop_gc_trigger), so any flag
+    # present now was dropped for THIS trigger and is honored below.
 
     deadline_str = datetime.fromtimestamp(hard_deadline).isoformat(timespec="minutes")
     msg = (
@@ -674,6 +722,21 @@ def drop_gc_trigger(*, condition_id: str, replicate: int, method: str, meta: dic
     #Atomic rename = "the trigger appears". This gaurantees that the Watcher script only sees the job file after it's fully written (because .tmp is replaced automatically)
     tmp_path.replace(final_path)
     trig_epoch = time.time()
+    # A new trigger starts a fresh GC-ACK intervention cycle. Clear any GC-ACK
+    # operator flags now, so any flag appearing AFTER this point is unambiguously
+    # a current request for THIS trigger. _wait_for_ack_extended can then honor
+    # whatever it finds without a cross-PC, clock-skew-prone timestamp compare.
+    # pause/resume flags are a separate mechanism and are left untouched.
+    for _flag_name in ("extend.flag", "retry.flag", "shutdown.flag"):
+        _flag = INTERVENTION_DIR / _flag_name
+        try:
+            if _flag.exists():
+                _flag.unlink()
+                log(f"[GC Trigger] Cleared stale {_flag_name} at trigger drop "
+                    f"(run_id={run_id}).")
+        except Exception as e:
+            log(f"[GC Trigger] WARNING: could not clear {_flag_name} "
+                f"(run_id={run_id}): {e!r}")
 
     log(f"[GC Trigger] Dropped: {final_path.name}," f"run_id={run_id}, condition_id={condition_id}, replicate={replicate}, method={method}")
     return final_path, trig_epoch, run_id
@@ -863,6 +926,10 @@ def schedule_gc_triggers_during_hold(
                     f"trigger_epoch={last_trigger_epoch:.1f}"
                 )
                 return
+            #Honor an early operator intervention before sleeping. If the operator already knows the GC trigger failed,
+            #retry.flag and shutdown.flag are acted on within poll_s rather than at the GC_ACK_TIMEOUT boundary. ACK arrival
+            #above is checked first, so a flag dropped concurrently with a late ACK does not abandon a successful trigger.
+            _check_pretimeout_intervention(expected_run_id=expected_run_id, condition_id=condition_id, replicate=rep_for_alert,)
             time.sleep(poll_s)
 
     # Optional initial delay before first trigger
