@@ -221,6 +221,7 @@ missing, the run stops at startup.
   change `DEFAULT_COMMAND_PATH` in `macro_runner.py`. The `hplc_talk.mac` communication
   macro comes from pychemstation; install it as described in the
   [pychemstation documentation](https://pypi.org/project/pychemstation/). The `hplc_talk.mac` macro needs to be run in Agilent Online Mode before ChemStation can remotely accept macro executions.
+- ChemStation methods: make sure the `AutoSingleRun.S`, `PlasticGas_Auto-B.M` and `Standby_2023_07_24.M` methods are on the GC PC.
 
 - **AutoHotkey v2**, for `chemstation_auto_ok.ahk`, which confirms the ChemStation
   "Load Sequence" dialog that otherwise stops each automated run.
