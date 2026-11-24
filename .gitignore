@@ -1,0 +1,63 @@
+# =============================================================================
+# CHLOE .gitignore
+# Keeps runtime state, experimental data, logs, and secrets out of the repo.
+# To commit a file that matches a rule below on purpose (e.g. an example CSV),
+# use:  git add -f <file>
+# =============================================================================
+
+# --- Python -------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- Virtual environments -----------------------------------------------------
+.venv/
+venv/
+env/
+
+# --- Secrets (Telegram token, credentials) ------------------------------------
+# The code reads credentials from environment variables. Never commit them.
+.env
+*.env
+secrets*
+credentials*
+
+# --- Process locks ------------------------------------------------------------
+*.lock
+
+# --- Runtime handshake files --------------------------------------------------
+# Trigger, standby, state, and job-metadata JSONs are created during a run.
+*_RUNGC.json
+*_GCSTANDBY.json
+_watcher_state.json
+_current_session.json
+last_gc_job.json
+*.tmp
+*.flag
+
+# --- Runtime folders ----------------------------------------------------------
+Job Files/
+Standby Triggers/
+Processed-Files/
+Intervention/
+_archive/
+_error/
+run_logs/
+
+# --- Experimental data and results --------------------------------------------
+*.csv
+*.xlsx
+*.xls
+*.log
+# ChemStation data folders and reports
+*.D/
+*.d/
+
+# --- Editors / OS -------------------------------------------------------------
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+~$*
