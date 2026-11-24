@@ -34,6 +34,7 @@ credentials*
 _watcher_state.json
 _current_session.json
 last_gc_job.json
+processed_runs.json
 *.tmp
 *.flag
 
