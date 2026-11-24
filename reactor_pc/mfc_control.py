@@ -86,7 +86,7 @@ USAGE
         mfc.set_setpoints(H2=10.0, N2=20.0, but=5.0, CH4=0.0)
     # port closed here; flows KEEP HOLDING until explicitly changed/purged
 
-Or run it directly for an interactive menu:  python mfc.py
+Or run it directly for an interactive menu:  python mfc_control.py
 
 DEPENDENCIES
 ------------
@@ -344,7 +344,7 @@ def set_mfc_setpoints(H2, N2, but, CH4, port=PORT, logger=print, verify=False):
 
 
 # -----------------------------------------------------------------------------
-# Interactive launcher:  python mfc.py
+# Interactive launcher:  python mfc_control.py
 # -----------------------------------------------------------------------------
 def _offline_check():
     print(f"Port: {PORT}  ({BAUD} baud, 8 data, 2 stop, no parity)")
