@@ -3,7 +3,7 @@
 **C**losed-loop **H**eterogeneous-catalytic **L**earning and **O**ptimization **E**xperimenter
 
 Python software for an autonomous packed-bed continuous-flow reactor used for
-heterogeneous catalysis experiments. It runs on two PCs:
+heterogeneous catalysis experiments housed in the Rorrer Lab at the University of Washington. It runs on two PCs:
 
 - The **reactor PC** drives the furnace, mass flow controllers (MFCs), solenoid valves,
   and pressure transmitter directly from Python, runs the experiment (fixed conditions,
