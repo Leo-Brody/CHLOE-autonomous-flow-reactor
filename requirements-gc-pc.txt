@@ -1,0 +1,12 @@
+# Python packages for the GC PC (Jobs-Watcher, macro runner, GC data processing,
+# Standby-Watcher).
+# Install with:  pip install -r requirements-gc-pc.txt
+#
+# Also required, but NOT installed by pip:
+#   - Agilent ChemStation, with the macros in gc_pc/chemstation_macros/ installed
+#   - AutoHotkey v2, for chemstation_auto_ok.ahk
+
+pychemstation==0.10.13    # macro_runner.py (sends macros to ChemStation)
+
+# gc_data_processing.py, jobs_watcher.py, macro_runner.py, and standby_watcher.py
+# otherwise use only the Python standard library.
