@@ -112,10 +112,10 @@ chloe-autonomous-flow-reactor/
 ├── requirements-reactor-pc.txt
 ├── requirements-gc-pc.txt
 ├── docs/
-│   ├── file-protocol.md          # every JSON / flag file, field by field
-│   ├── hardware.md               # ports, channel map, valve truth table, calibrations
-│   ├── safety.md                 # failure modes and the resulting reactor state
-│   └── operating-procedure.md    # step-by-step run procedure and checklists
+│   ├── file-protocol.md               # every JSON / flag file, field by field
+│   ├── hardware.md                    # ports, channel map, valve truth table, calibrations
+│   ├── safety.md                      # failure modes and the resulting reactor state
+│   └── operating-procedure.md         # step-by-step run procedure and checklists
 ├── reactor_pc/
 │   ├── main_launcher.py               # starts one controller + the ReportWatcher
 │   ├── controller_fixed_conditions.py # H2 pre-treatment, then a fixed conditions table
@@ -128,17 +128,17 @@ chloe-autonomous-flow-reactor/
 │   ├── pressure_control.py            # driver: pressure transmitter (NI-DAQmx)
 │   └── legato_control.py              # driver: KD Scientific Legato 200 syringe pumps (USB)
 └── gc_pc/
-    ├── launch_gc_scripts.py   # starts the three GC-PC watchers
-    ├── jobs_watcher.py        # detects trigger JSONs, runs the macro runner
-    ├── macro_runner.py        # records job metadata, sends the ChemStation macro
-    ├── gc_data_processing.py  # ChemStation report -> processed JSON
-    ├── standby_watcher.py     # detects standby triggers, puts the GC in standby
-    ├── standby_macro_runner.py     # sends RunStandby macro
-    ├── chemstation_auto_ok.ahk  # AutoHotkey: confirms the "Load Sequence: 8890" dialog
-    └── chemstation_macros/    # copy into ChemStation's CORE folder (see Requirements)
-        ├── RunAutoGCSequence.mac   # acquisition macro sent for each GC trigger
-        ├── RunPlasticGasAuto-B.mac # GC method macro used in AutoSingleRun sequence template
-        └── RunStandby.mac     # runs the standby GC method at the end of a run
+    ├── launch_gc_scripts.py           # starts the three GC-PC watchers
+    ├── jobs_watcher.py                # detects trigger JSONs, runs the macro runner
+    ├── macro_runner.py                # records job metadata, sends the ChemStation macro
+    ├── gc_data_processing.py          # ChemStation report -> processed JSON
+    ├── standby_watcher.py             # detects standby triggers, puts the GC in standby
+    ├── standby_macro_runner.py        # sends RunStandby macro
+    ├── chemstation_auto_ok.ahk        # AutoHotkey: confirms the "Load Sequence: 8890" dialog
+    └── chemstation_macros/            # copy into ChemStation's CORE folder (see Requirements)
+        ├── RunAutoGCSequence.mac      # acquisition macro sent for each GC trigger
+        ├── RunPlasticGasAuto-B.mac    # GC method macro used in AutoSingleRun sequence template
+        └── RunStandby.mac             # runs the standby GC method at the end of a run
 ```
 
 ### Controllers
