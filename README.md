@@ -3,7 +3,10 @@
 **C**losed-loop **H**eterogeneous-catalytic **L**earning and **O**ptimization **E**xperimenter
 
 Python software for an autonomous packed-bed continuous-flow reactor used for
-heterogeneous catalysis experiments housed in the Rorrer Lab at the University of Washington. It runs on two PCs:
+heterogeneous catalysis experiments housed in Bloedel Hall at the University of Washington as part of the Rorrer Lab.
+It was designed, constructed, and fully automated by postdoctoral fellow Dr. Leo Brody from 2025-2026 with the assistance of
+Benjamin Hornberg (physical infrastructure) and James Joselyn (IT support).
+It runs on two PCs:
 
 - The **reactor PC** drives the furnace, mass flow controllers (MFCs), solenoid valves,
   and pressure transmitter directly from Python, runs the experiment (fixed conditions,
@@ -119,7 +122,8 @@ chloe-autonomous-flow-reactor/
 ├── requirements-gc-pc.txt
 ├── docs/
 │   ├── file-protocol.md               # every JSON / flag file, field by field
-│   ├── hardware.md                    # ports, channel map, valve truth table, calibrations
+│   ├── hardware.md                    # flow diagram, ports, channel map, valve states, calibrations
+│   ├── img/chloe-flow-diagram.svg     # gas-flow schematic used in hardware.md
 │   ├── safety.md                      # failure modes and the resulting reactor state
 │   └── operating-procedure.md         # step-by-step run procedure and checklists
 ├── reactor_pc/
@@ -234,11 +238,12 @@ Defined in `valve_control.py`. Run `python valve_control.py` to print the full t
 | Pressure (NI-9203) | NI-DAQmx current input | `cDAQ1Mod4/ai0` |
 | Syringe pumps (Legato 200) | USB (Type B), ASCII | 115200 baud, 8-N-2; one COM port per pump. Defaults in `PUMP_PORTS`: COM5 = pump 1, COM3 = pump 2 (**not yet confirmed**; check in Device Manager) |
 
-Both reactors sit in the same furnace. The cDAQ1 valve panel feeds reactor 1 and the
-cDAQ2 panel (valve names ending in `-2`) feeds reactor 2. N2 and H2 are split to both
-panels; n-butane and CH4 go to reactor 1 only. Syringe pump 1 joins the reactor-1 line and
-pump 2 the reactor-2 line. **The valve driver requires both cDAQ chassis**; if either is
-missing, the run stops at startup.
+All experiments in this branch run on **one reactor (reactor 1)**, fed by the cDAQ1 valve
+panel. A second reactor, fed by the cDAQ2 panel (valve names ending in `-2`, N2 and H2
+only), is installed in the same furnace only for dual-bed operation, which is developed on
+a separate branch. Syringe pump 1 joins the reactor-1 line; pump 2 joins the reactor-2
+line. **The valve driver requires both cDAQ chassis even in single-reactor operation**; if
+either is missing, the run stops at startup. See `docs/hardware.md` for the flow diagram.
 
 ### GC PC
 
@@ -701,7 +706,7 @@ To be determined
 | Document | Contents |
 |---|---|
 | `docs/file-protocol.md` | Every JSON and flag file exchanged between the PCs, field by field |
-| `docs/hardware.md` | Ports, serial settings, DAQ channel map, valve truth table, calibrations |
+| `docs/hardware.md` | Flow diagram, ports, serial settings, DAQ channel map, valve states, calibrations |
 | `docs/safety.md` | Each failure mode and the resulting state of valves, MFCs, furnace, and pumps |
 | `docs/operating-procedure.md` | Step-by-step run procedure and checklists |
 
