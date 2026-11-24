@@ -6,9 +6,10 @@ Python software for an autonomous packed-bed continuous-flow reactor used for
 heterogeneous catalysis experiments. It runs on two PCs:
 
 - The **reactor PC** drives the furnace, mass flow controllers (MFCs), solenoid valves,
-  pressure transmitter, and syringe pumps directly from Python, runs the experiment
-  (fixed conditions, one-factor-at-a-time, or Bayesian optimization), and turns GC
-  results into conversion, yield, and carbon-balance data.
+  and pressure transmitter directly from Python, runs the experiment (fixed conditions,
+  one-factor-at-a-time, or Bayesian optimization), and turns GC results into conversion,
+  yield, and carbon-balance data. A driver for the syringe pumps is included; no
+  controller uses it yet.
 - The **GC PC** runs an Agilent GC with ChemStation. It starts a GC analysis when the
   reactor PC asks for one and returns the integrated peak areas.
 
@@ -65,7 +66,7 @@ flowchart LR
     C -- "RS-232" --> M
     C -- "NI-DAQmx" --> V
     C -- "NI-DAQmx" --> P
-    C -- "USB (Type B)" --> S
+    C -.->|"USB (Type B)<br/>driver only, not yet used by a controller"| S
     C -- "trigger JSON<br/>(Job Files)" --> JW
     JW -- "macro" --> CS
     CS --> DP
@@ -87,7 +88,9 @@ Each GC measurement is one **trigger / acknowledgement pair**, identified by a u
    `Job Files\_archive` (or `Job Files\_error` if the launch failed).
 3. **Process.** After the GC run, the **GC data-processing** script reads the ChemStation
    report and writes a **processed JSON** with the integrated peak areas and the
-   trigger's metadata to the **Processed-Files** folder.
+   trigger's metadata to the **Processed-Files** folder. The metadata comes from
+   `last_gc_job.json`, i.e. the **most recent trigger sent** (see
+   [Known limitations](#known-limitations)).
 4. **Acknowledge.** The **ReportWatcher** on the reactor PC computes the results, appends
    them to `GC_results.csv`, updates `_watcher_state.json` with `last_seen_run_id`,
    `last_seen_session_id` (taken from the processed JSON), and `last_seen_epoch`, and
@@ -111,7 +114,6 @@ the GC into standby.
 ```
 chloe-autonomous-flow-reactor/
 ├── README.md
-├── LICENSE
 ├── .gitignore
 ├── requirements-reactor-pc.txt
 ├── requirements-gc-pc.txt
@@ -141,8 +143,8 @@ chloe-autonomous-flow-reactor/
     ├── standby_macro_runner.py        # sends RunStandby macro
     ├── chemstation_auto_ok.ahk        # AutoHotkey: confirms the "Load Sequence: 8890" dialog
     └── chemstation_macros/            # copy into ChemStation's CORE folder (see Requirements)
-        ├── RunAutoGCSequence.mac      # acquisition macro sent for each GC trigger
-        ├── RunPlasticGasAuto-B.mac    # GC method macro used in AutoSingleRun sequence template
+        ├── RunAutoSequence.mac        # defines macro RunAutoGCSequence, sent for each GC trigger
+        ├── RunPlasticGas_Auto-B.mac   # defines macro RunPlasticGas_Auto-B (GC method, AutoSingleRun template)
         └── RunStandby.mac             # runs the standby GC method at the end of a run
 ```
 
@@ -194,7 +196,7 @@ see [Safety](#safety)).
 | `mfc_control.py` | Aalborg SDPROC, 4 channels (1 H2, 2 N2, 3 n-butane, 4 CH4) | Writes all four setpoints together; rejects (does not clamp) values above 100 % full scale; reads actual flows. Optional `read_only=True` mode. |
 | `valve_control.py` | 11 solenoid valves (2-way: normally closed; 3-way: vent when de-energized) on NI 9482 relay modules, two cDAQ chassis | Writes complete named valve states, never single lines, except through the diagnostic `set_valve()`. All relays de-energized at startup. |
 | `pressure_control.py` | 4–20 mA upstream pressure transmitter on an NI-9203 | Returns psig using the calibration of the legacy LabVIEW VI: `psig = (I_A - 0.004) * 2142.8`. |
-| `legato_control.py` | KD Scientific Legato 200 syringe pumps (one instance per pump) | Continuous infusion or targeted-volume injection; `stop()` verifies the motor is idle; targeted injections stop the pump on any abnormal exit, including Ctrl+C. |
+| `legato_control.py` | KD Scientific Legato 200 syringe pumps (one instance per pump) | **Not yet used by any controller** (bench use only). Continuous infusion or targeted-volume injection; `stop()` verifies the motor is idle; targeted injections stop the pump on any abnormal exit, including Ctrl+C. |
 
 ### Named valve states
 
@@ -230,7 +232,7 @@ Defined in `valve_control.py`. Run `python valve_control.py` to print the full t
 | MFCs (Aalborg SDPROC) | RS-232, ASCII | COM7, 9600 baud, 8-N-2 |
 | Solenoid valves (NI 9482) | NI-DAQmx digital output | `cDAQ1Mod1`, `cDAQ1Mod2` (reactor 1), `cDAQ2Mod7` (reactor 2) |
 | Pressure (NI-9203) | NI-DAQmx current input | `cDAQ1Mod4/ai0` |
-| Syringe pumps (Legato 200) | USB (Type B), ASCII | COM5 = pump1 and COM3 = pump2 115200 baud, 8-N-2; one COM port per pump |
+| Syringe pumps (Legato 200) | USB (Type B), ASCII | 115200 baud, 8-N-2; one COM port per pump. Defaults in `PUMP_PORTS`: COM5 = pump 1, COM3 = pump 2 (**not yet confirmed**; check in Device Manager) |
 
 Both reactors sit in the same furnace. The cDAQ1 valve panel feeds reactor 1 and the
 cDAQ2 panel (valve names ending in `-2`) feeds reactor 2. N2 and H2 are split to both
@@ -241,8 +243,9 @@ missing, the run stops at startup.
 ### GC PC
 
 - **Windows**, **Python 3.10 or newer**.
-- **Agilent ChemStation** with the acquisition macro (`RunAutoGCSequence` by default) and
-  the `RunStandby.mac` installed.
+- **Agilent ChemStation** with the acquisition macro `RunAutoGCSequence` (defined in
+  `RunAutoSequence.mac`) and the `RunStandby` macro (defined in `RunStandby.mac`)
+  installed. The macro runners send the macro **name**, not the file name.
 - Python packages: `pip install -r requirements-gc-pc.txt` (includes `pychemstation`).
 
 - **ChemStation macros.** Copy the files in `gc_pc/chemstation_macros/` into ChemStation's
@@ -311,8 +314,9 @@ cannot reach the operator.
 | `jobs_watcher.py` | `WATCH_DIR`, `MACRO_RUNNER` |
 | `macro_runner.py` | `DEFAULT_COMMAND_PATH` (ChemStation `CORE` folder), `LAST_JOB_STATE` |
 
-`main_launcher.py` and `jobs_watcher.py` use absolute paths to the scripts they start.
-Point them at your clone of this repository.
+`main_launcher.py` and `jobs_watcher.py` find the scripts they start relative to their own
+folder, so no path edit is needed for a new clone. `launch_gc_scripts.py` starts the GC-PC
+scripts by file name only, so run it from `gc_pc/`.
 
 ### 3. Ports and channels
 
@@ -483,7 +487,7 @@ Drop an empty file with one of these names into `Processed-Files\Intervention\`:
 |---|---|---|
 | `pause.flag` | At a condition boundary: between conditions (fixed), before each candidate or reference visit (OFAT), or before each iteration (BO) | Holds the reactor at its current setpoints; the GC is free for other users. Auto-resumes after `PAUSE_MAX_S` (default 6 h) to limit catalyst aging. |
 | `resume.flag` | While paused | Continues the campaign. Optimizer / OFAT state is unchanged. |
-| `retry.flag` | While a GC acknowledgement is awaited (OFAT, BO); during the extended wait only (fixed conditions) | Drops a new trigger for the same condition and replicate with a new `run_id`, and deletes the abandoned trigger file if it has not been consumed. |
+| `retry.flag` | While a GC acknowledgement is awaited (OFAT, BO); during the extended wait only (fixed conditions) | Drops a new trigger for the same condition and replicate with a new `run_id`, and deletes the abandoned trigger file if it has not been consumed. **Use it only if the GC run for the abandoned trigger did not start** (see [Known limitations](#known-limitations)). |
 | `extend.flag` | During the extended wait | Pushes the auto-shutdown deadline back by `GC_ACK_EXTENDED_MAX_S`. |
 | `shutdown.flag` | While a GC acknowledgement is awaited (OFAT, BO); during the extended wait only (fixed conditions) | Enters Shutdown Mode immediately. |
 
@@ -626,6 +630,15 @@ Read these before running unattended.
   running.
 - **Relay state after the Python process is killed has not been verified.** Do not assume
   the valves return to the de-energized state without testing it on your hardware.
+- **GC results are matched to the most recent trigger.** The GC data-processing script
+  labels each report with the metadata in `last_gc_job.json`, which is the last trigger
+  sent. (It first looks for a `meta.data_file` match, but no controller writes that
+  field.) This is correct only while every report belongs to the latest trigger. It
+  fails if you drop `retry.flag` after the GC has already started the abandoned run: that
+  late report is labeled with the new `run_id`, the controller accepts it, and the real
+  result later adds a second row with the same `run_id`. OFAT then sees too many
+  replicates and enters Shutdown Mode. It also fails if `gc_data_processing.py` is
+  restarted while older, unprocessed reports remain in the ChemStation data folder.
 - **The MFC flow check is limited.** It runs only before each GC trigger, only for H2,
   N2, and n-butane, and only detects flows **below** 50 % of the setpoint.
 - **A failed pressure read does not stop the run.** It is logged and recorded as `NA`.
@@ -666,7 +679,8 @@ See `docs/safety.md` for the full failure-mode table.
   (mole fraction × upstream pressure).
 - Temperatures: **°C**. The Love 16B stores tenths of a degree; the driver converts.
 - Pressure: the driver returns **psig**; controllers log and record **psia**
-  (psig + 14.7).
+  (psig + 14.7). The trigger-metadata key and the `GC_results.csv` column are named
+  `pressure_psi` for continuity with earlier data, but hold **psia**.
 - `run_id`: one per GC trigger, `YYYYMMDD_HHMMSS_ffffff_cond<condition_id>_rep<NN>` (OFAT,
   BO; microseconds) or `YYYYMMDD_HHMMSS_cond<condition_id>_rep<NN>` (fixed conditions).
   The timestamp prefix makes string order equal time order.
