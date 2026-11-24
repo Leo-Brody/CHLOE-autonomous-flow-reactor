@@ -232,7 +232,7 @@ The two PCs are connected by a direct Ethernet link.
 | Folder | Physical location | Written by | Read by |
 |---|---|---|---|
 | Job Files | Reactor PC, `C:\Scripts\LabVIEW control\Job Files`, shared as `\\192.168.253.1\Job Files` | Controller | Jobs-Watcher |
-| Standby Triggers | Reactor PC, `C:\Scripts\LabVIEW control\Standby Triggers` | Controller | Standby-Watcher |
+| Standby Triggers | Reactor PC, `\\192.168.253.1\Standby Triggers` | Controller | Standby-Watcher |
 | Processed-Files | GC PC, shared as `\\192.168.253.2\Processed-Files` | GC data processing, ReportWatcher | ReportWatcher, Controller |
 | Processed-Files\Intervention | GC PC | Operator | Controller |
 
