@@ -420,6 +420,10 @@ method so every relevant peak is identified and integrated.
 
 ## Running an experiment
 
+This section is the short version. The full procedure, with checklists, intervention
+steps, end-of-run and recovery steps, and the Ergun calibration, is in
+[`docs/operating-procedure.md`](docs/operating-procedure.md).
+
 ### Pre-run checklist
 
 **Reactor PC**
@@ -523,8 +527,11 @@ the extended wait. The controllers delete `retry.flag`, `extend.flag`, and
 `shutdown.flag` whenever they drop a new trigger, so a flag always applies to the current
 trigger; a flag dropped before a trigger is discarded.
 
-No flag is read while the furnace ramps, during the GC delay, or for the rest of a hold
-after its last acknowledgement.
+No flag is read while the furnace ramps, during the GC delay, during a pause, or for the
+rest of a hold after its last acknowledgement. **A `shutdown.flag` dropped in one of these
+windows is deleted at the next trigger without being acted on.** After dropping it, check
+the log for `shutdown.flag detected`; see `docs/safety.md` for the windows and the planned
+fix.
 
 ---
 
