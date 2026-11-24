@@ -1,6 +1,6 @@
 # CHLOE: Autonomous Flow Reactor Control
 
-**C**losed-loop **H**eterogeneous **L**earning and **O**ptimization **E**xperimenter
+**C**losed-loop **H**eterogeneous-catalytic **L**earning and **O**ptimization **E**xperimenter
 
 Python software for an autonomous packed-bed continuous-flow reactor used for
 heterogeneous catalysis experiments. It runs on two PCs:
