@@ -172,11 +172,14 @@ initialization points. It writes `ergun_fit.json` and `ergun_calibration_results
 Processed-Files. `controller_bo.py` reads `ergun_fit.json` in partial-pressure mode. Run
 the calibration again after the bed is repacked or the catalyst is changed.
 
-> **Note.** This script still drives the hardware through the legacy LabVIEW VIs (pywin32
-> COM). It needs LabVIEW, the VIs, and the `pywin32` package, which is **not** in
-> `requirements-reactor-pc.txt`. Its n-butane viscosity constant (`_SUTH["C4H10"]`) also
-> differs from the one in `controller_bo.py`; reconcile the two before the next
-> calibration.
+The script uses the same driver modules as the controllers and takes the same process
+lock, so it cannot run while a controller is running. Run it from `reactor_pc/` with
+`python ergun_pressure_calibration.py`. It starts with a zero-flow pressure baseline (all
+MFCs at zero for `BASELINE_SETTLE_S`), and it ends in Shutdown Mode, also after an error.
+The fit file is written atomically, so the BO controller never reads a partial file.
+
+> **Note.** The n-butane viscosity constant (`_SUTH["C4H10"]`) in this script differs from
+> the one in `controller_bo.py`. Reconcile the two before the next calibration.
 
 ### Hardware drivers
 
