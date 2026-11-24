@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from datetime import datetime
 
-#Make sure to intiate Chemstation (offline) by first runningmacro hplc_talk.mac
+#Make sure to intiate Chemstation (online) by first runningmacro hplc_talk.mac
 # macro hplc_talk.mac
 # HPLCTalk_Run
 
