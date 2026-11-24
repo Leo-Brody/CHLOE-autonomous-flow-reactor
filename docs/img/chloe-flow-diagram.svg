@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" font-family="Helvetica, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+  <defs>
+    <!-- 2-way valve (bowtie), centred on 0,0 -->
+    <g id="v2">
+      <polygon points="-10,-8 -10,8 0,0" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+      <polygon points="10,-8 10,8 0,0" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+    </g>
+    <!-- 3-way valve: bowtie plus vent port pointing up, centred on 0,0 -->
+    <g id="v3">
+      <polygon points="-10,-8 -10,8 0,0" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+      <polygon points="10,-8 10,8 0,0" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+      <polygon points="-8,-18 8,-18 0,0" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+    </g>
+    <style>
+      .pipe   { stroke:#555; stroke-width:2; fill:none; }
+      .main   { stroke:#2b3a4a; stroke-width:3.5; fill:none; }
+      .dual   { stroke:#9aa5b1; stroke-width:2; fill:none; stroke-dasharray:6 4; }
+      .vent   { stroke:#555; stroke-width:1.5; fill:none; }
+      .lbl    { font-size:11px; fill:#333; }
+      .small  { font-size:10px; fill:#555; }
+      .num    { font-size:10px; fill:#777; }
+      .title  { font-size:13px; font-weight:bold; fill:#222; }
+      .ptitle { font-size:12px; font-weight:bold; }
+      .dualtx { font-size:11px; fill:#7b8794; font-style:italic; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1000" height="640" fill="#ffffff"/>
+
+  <!-- ===================== Valve panels ===================== -->
+  <rect x="570" y="45" width="230" height="145" fill="none" stroke="#3b6fd6" stroke-width="1.5" stroke-dasharray="6 4" rx="4"/>
+  <text x="685" y="36" text-anchor="middle" class="ptitle" fill="#3b6fd6">Top valve panel (cDAQ2) <tspan class="dualtx" font-weight="normal">dual-bed mode only</tspan></text>
+
+  <rect x="570" y="225" width="230" height="290" fill="none" stroke="#b5651d" stroke-width="1.5" stroke-dasharray="6 4" rx="4"/>
+  <text x="685" y="216" text-anchor="middle" class="ptitle" fill="#b5651d">Bottom valve panel (cDAQ1)</text>
+
+  <!-- ===================== MFCs ===================== -->
+  <g>
+    <rect x="850" y="248" width="115" height="44" rx="5" fill="#fff" stroke="#7b5ea7" stroke-width="2"/>
+    <text x="907" y="267" text-anchor="middle" class="title">N2 MFC</text>
+    <text x="907" y="283" text-anchor="middle" class="small">SDPROC ch 2</text>
+
+    <rect x="850" y="318" width="115" height="44" rx="5" fill="#fff" stroke="#2f6fb0" stroke-width="2"/>
+    <text x="907" y="337" text-anchor="middle" class="title">H2 MFC</text>
+    <text x="907" y="353" text-anchor="middle" class="small">SDPROC ch 1</text>
+
+    <rect x="850" y="388" width="115" height="44" rx="5" fill="#fff" stroke="#8b5a3c" stroke-width="2"/>
+    <text x="907" y="407" text-anchor="middle" class="title">n-Butane MFC</text>
+    <text x="907" y="423" text-anchor="middle" class="small">SDPROC ch 3</text>
+
+    <rect x="850" y="448" width="115" height="44" rx="5" fill="#fff" stroke="#e08a1e" stroke-width="2"/>
+    <text x="907" y="467" text-anchor="middle" class="title">CH4 MFC</text>
+    <text x="907" y="483" text-anchor="middle" class="small">SDPROC ch 4</text>
+    <text x="907" y="508" text-anchor="middle" class="dualtx">not used in this branch</text>
+  </g>
+
+  <!-- ===================== MFC -> bottom panel 2-ways ===================== -->
+  <!-- N2 row (with hop over the H2 riser at x=812) -->
+  <path class="pipe" d="M850,270 L818,270 A6,6 0 0 0 806,270 L750,270"/>
+  <path class="pipe" d="M850,340 L750,340"/>
+  <path class="pipe" d="M850,410 L750,410"/>
+  <path class="pipe" d="M850,470 L750,470"/>
+
+  <!-- Splits to the top panel (dual-bed only) -->
+  <circle cx="830" cy="270" r="3.5" fill="#9aa5b1"/>
+  <path class="dual" d="M830,270 L830,90 L750,90"/>
+  <circle cx="812" cy="340" r="3.5" fill="#9aa5b1"/>
+  <path class="dual" d="M812,340 L812,155 L750,155"/>
+
+  <!-- ===================== Bottom panel valves ===================== -->
+  <!-- N2: 2-way #0, 3-way #1 -->
+  <use href="#v2" x="740" y="270"/>
+  <text x="740" y="292" text-anchor="middle" class="num">#0</text>
+  <path class="pipe" d="M730,270 L635,270"/>
+  <use href="#v3" x="625" y="270"/>
+  <path class="vent" d="M625,252 L625,244"/>
+  <text x="625" y="240" text-anchor="middle" class="small">vent</text>
+  <text x="625" y="292" text-anchor="middle" class="num">#1</text>
+
+  <!-- H2: 2-way #2, 3-way #3 -->
+  <use href="#v2" x="740" y="340"/>
+  <text x="740" y="362" text-anchor="middle" class="num">#2</text>
+  <path class="pipe" d="M730,340 L635,340"/>
+  <use href="#v3" x="625" y="340"/>
+  <path class="vent" d="M625,322 L625,314"/>
+  <text x="625" y="310" text-anchor="middle" class="small">vent</text>
+  <text x="625" y="362" text-anchor="middle" class="num">#3</text>
+
+  <!-- n-butane 2-way #4, CH4 2-way #5, merge, hydrocarbon 3-way #6 -->
+  <use href="#v2" x="740" y="410"/>
+  <text x="740" y="432" text-anchor="middle" class="num">#4</text>
+  <use href="#v2" x="740" y="470"/>
+  <text x="740" y="492" text-anchor="middle" class="num">#5</text>
+  <path class="pipe" d="M730,410 L690,410 L690,470 L730,470"/>
+  <path class="pipe" d="M690,440 L635,440"/>
+  <use href="#v3" x="625" y="440"/>
+  <path class="vent" d="M625,422 L625,414"/>
+  <text x="625" y="410" text-anchor="middle" class="small">vent</text>
+  <text x="625" y="462" text-anchor="middle" class="num">#6</text>
+
+  <!-- 3-way reactor ports -> reactor-1 header -> reactor-1 feed line -->
+  <path class="pipe" d="M615,270 L545,270"/>
+  <path class="pipe" d="M615,340 L545,340"/>
+  <path class="main" d="M545,270 L545,440"/>
+  <path class="main" d="M615,440 L262,440"/>
+
+  <!-- ===================== Top panel valves (dual-bed) ===================== -->
+  <use href="#v2" x="740" y="90" opacity="0.55"/>
+  <text x="740" y="112" text-anchor="middle" class="num">#7</text>
+  <path class="dual" d="M730,90 L635,90"/>
+  <use href="#v3" x="625" y="90" opacity="0.55"/>
+  <path class="vent" d="M625,72 L625,64" opacity="0.55"/>
+  <text x="625" y="60" text-anchor="middle" class="small">vent</text>
+  <text x="625" y="112" text-anchor="middle" class="num">#8</text>
+  <text x="790" y="82" text-anchor="end" class="small">N2</text>
+
+  <use href="#v2" x="740" y="155" opacity="0.55"/>
+  <text x="740" y="177" text-anchor="middle" class="num">#9</text>
+  <path class="dual" d="M730,155 L635,155"/>
+  <use href="#v3" x="625" y="155" opacity="0.55"/>
+  <path class="vent" d="M625,137 L625,131" opacity="0.55"/>
+  <text x="625" y="127" text-anchor="middle" class="small">vent</text>
+  <text x="625" y="177" text-anchor="middle" class="num">#10</text>
+  <text x="790" y="147" text-anchor="end" class="small">H2</text>
+
+  <!-- top panel -> reactor-2 line -->
+  <path class="dual" d="M615,90 L545,90 L545,155 L615,155"/>
+  <path class="dual" d="M545,120 L205,120 L205,330"/>
+  <text x="300" y="112" text-anchor="middle" class="dualtx">to reactor 2</text>
+
+  <!-- ===================== Pumps ===================== -->
+  <rect x="330" y="150" width="120" height="44" rx="5" fill="#fff" stroke="#9aa5b1" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="390" y="169" text-anchor="middle" class="lbl" fill="#7b8794">Syringe pump 2</text>
+  <text x="390" y="185" text-anchor="middle" class="small">Legato 200</text>
+  <path class="dual" d="M390,150 L390,120"/>
+  <circle cx="390" cy="120" r="3.5" fill="#9aa5b1"/>
+
+  <rect x="330" y="352" width="120" height="44" rx="5" fill="#fff" stroke="#1d8a99" stroke-width="2"/>
+  <text x="390" y="371" text-anchor="middle" class="lbl">Syringe pump 1</text>
+  <text x="390" y="387" text-anchor="middle" class="small">Legato 200</text>
+  <path class="pipe" d="M390,396 L390,440"/>
+  <circle cx="390" cy="440" r="4" fill="#2b3a4a"/>
+
+  <!-- ===================== Pressure transmitter ===================== -->
+  <path class="pipe" d="M480,440 L480,463"/>
+  <circle cx="480" cy="475" r="12" fill="#fff" stroke="#333" stroke-width="1.5"/>
+  <text x="480" y="479" text-anchor="middle" font-size="10px" font-weight="bold" fill="#333">PT</text>
+  <text x="480" y="503" text-anchor="middle" class="small">pressure transmitter</text>
+  <text x="480" y="516" text-anchor="middle" class="small">NI-9203, cDAQ1Mod4/ai0</text>
+  <text x="430" y="432" text-anchor="middle" class="lbl">to reactor 1</text>
+
+  <!-- ===================== Furnace ===================== -->
+  <rect x="100" y="300" width="200" height="215" rx="6" fill="#f6d5d5" stroke="#333" stroke-width="2"/>
+  <text x="200" y="487" text-anchor="middle" class="title">Furnace</text>
+  <text x="200" y="503" text-anchor="middle" class="small">Love 16B controller (COM4)</text>
+  <rect x="150" y="348" width="110" height="34" rx="4" fill="#fbecec" stroke="#9aa5b1" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="205" y="362" text-anchor="middle" class="lbl" fill="#7b8794">Reactor 2</text>
+  <text x="205" y="375" text-anchor="middle" class="dualtx" font-size="9px">dual-bed only</text>
+  <path class="dual" d="M205,330 L205,348"/>
+  <rect x="150" y="423" width="110" height="34" rx="4" fill="#fff" stroke="#2b3a4a" stroke-width="2"/>
+  <text x="205" y="444" text-anchor="middle" class="lbl" font-weight="bold">Reactor 1</text>
+
+  <!-- exhaust -->
+  <path class="main" d="M150,440 L35,440"/>
+  <text x="52" y="430" text-anchor="middle" class="lbl">exhaust</text>
+  <text x="52" y="458" text-anchor="middle" class="small">(GC sampling</text>
+  <text x="52" y="470" text-anchor="middle" class="small">not shown)</text>
+
+  <!-- ===================== Legend ===================== -->
+  <line x1="20" y1="548" x2="980" y2="548" stroke="#ddd"/>
+  <use href="#v2" x="40" y="580"/>
+  <text x="58" y="576" class="lbl">2-way valve</text>
+  <text x="58" y="590" class="small">de-energized = shut</text>
+
+  <use href="#v3" x="200" y="584"/>
+  <text x="218" y="576" class="lbl">3-way valve</text>
+  <text x="218" y="590" class="small">de-energized = vent, energized = reactor</text>
+
+  <path class="main" d="M430,580 L470,580"/>
+  <text x="478" y="576" class="lbl">reactor-1 feed</text>
+  <text x="478" y="590" class="small">(all OFAT / BO / fixed runs)</text>
+
+  <path class="dual" d="M640,580 L680,580"/>
+  <text x="688" y="576" class="lbl">dual-bed mode only</text>
+  <text x="688" y="590" class="small">(separate branch)</text>
+
+  <text x="840" y="576" class="lbl">#n = valve number</text>
+  <text x="840" y="590" class="small">(channel map, hardware.md)</text>
+
+  <text x="500" y="625" text-anchor="middle" class="small">Schematic, not to scale. Valve symbols do not show a particular state.</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpmMzI2YzdlMS0yNThkLTQwOWItYmJhMS0yMGQwNDA1ODkxZGQAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaAefPa0gy4qUUw7ewhG+SZQAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpiOGU0NGJhOS1hZDIwLTQzMGUtYmU5MC01YWVhYjYxNjgxMTFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoOR0CnZwIcM1TomN7LRkmYgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggn9XR79JAzg4ws0/HfXuIYcgmhEaGdSpMdHm+NHHvEG2kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaHtj9sH/1+8xyeKZBKPgJVMAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIAVUgQFkgjYWU5KFhXxgnfs6KWgqjiaOlpbSoowxgqBeZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSlfZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmYzMjZjN2UxLTI1OGQtNDA5Yi1iYmExLTIwZDA0MDU4OTFkZC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmIwOGY3ZGYxLWQ5NzctNDY5OC05OGFlLWMxODczZDIzNTJlZnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCf1dHv0kDODjCzT8d9e4hhyCaERoZ1Kkx0eb40ce8QbaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggFKkUZwi+wLGnEiqORhr4Fuew7QDvvbDlgnieYrAKw5GiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggiMd7/dn7rqJbrRzQlsUrr6aq58D8Yfg9D0mUiDzhLhh0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQACpRPJYChfPiCuLbVVtgzd6R4MWyqPu5dxLxXQLRgbs4zgGmQhbiK0sIZzqTEYZoPxcifSy6iNJtLutBoXdukQ=</c2pa:manifest></metadata></svg>
