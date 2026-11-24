@@ -1,0 +1,5 @@
+Name RunPlasticGas_Auto-B
+
+	LoadMethod ,"PlasticGas_Auto-B.M"
+	RunMethod
+Endmacro

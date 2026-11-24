@@ -1,0 +1,7 @@
+Name RunAutoGCSequence
+
+LoadSequence, "AutoSingleRun.S"	
+
+
+RunSequence
+Endmacro
