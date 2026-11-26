@@ -139,7 +139,7 @@ chloe-autonomous-flow-reactor/
 │   ├── controller_fixed_conditions.py # H2 pre-treatment, then a fixed conditions table
 │   ├── controller_ofat.py             # one-factor-at-a-time screening
 │   ├── controller_bo.py               # Bayesian optimization campaign
-│   ├── report_watcher.py              # quantification, results log, acknowledgements
+│   ├── report_watcher.py              # quantification, results log, GC acknowledgements
 │   ├── ergun_pressure_calibration.py  # Ergun pressure-drop fit for BO partial-pressure mode
 │   ├── furnace_control.py             # driver: Love Controls 16B (Modbus RTU)
 │   ├── mfc_control.py                 # driver: Aalborg SDPROC (RS-232)
