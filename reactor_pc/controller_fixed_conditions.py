@@ -226,6 +226,7 @@ def condition_sccm_to_percent(row: dict, index: int) -> dict:
 
 #General Parameters
 GC_ACK_TIMEOUT_S = 1800.00 # Time to enter into extended wait after last GC trigger sent if processed file is not returned.
+ACK_TO_NEXT_TRIGGER_DELAY_S = 200.0 # Time between receipt of a GC acknowledgement and the next trigger.
 PURGE_N2_SCCM = 200.0 # N2 purge flow during heat-up (SCCM)
 PURGE_N2 = sccm_to_mfc_percent(PURGE_N2_SCCM, "PURGE_N2_SCCM")
 N2_ZERO_EPS = 1e-6 # N2 MFC threshold needed to establish if N2 valves should be closed (risky to use 0.0).
@@ -875,7 +876,7 @@ def schedule_gc_triggers_during_hold(
         hold_s: float, 
         n_triggers: int = 3, 
         start_delay_s: float = 0.0, 
-        ack_to_next_trigger_delay_s: float=180.0, 
+        ack_to_next_trigger_delay_s = ACK_TO_NEXT_TRIGGER_DELAY_S, 
         end_margin_s: float = 30.0, 
         meta: dict, 
         gc_ack_timeout_s: float = GC_ACK_TIMEOUT_S, 
@@ -1040,7 +1041,7 @@ def schedule_gc_triggers_during_hold(
                 last_trigger_epoch = trig_epoch
                 #Loop back to wait_for_ack with the new run_id
                 
-        # Wait 180 s after ACK before next trigger (unless last trigger)
+        # Wait ACK_TO_NEXT_TRIGGER_DELAY_S after ACK before next trigger (unless last trigger)
         if rep < n_triggers:
             next_time = time.time() + ack_to_next_trigger_delay_s
             # If that delay pushes us beyond hold window, stop
@@ -1127,7 +1128,7 @@ def run_condition(
         hold_s=hold,
         n_triggers= 3,
         start_delay_s= 0.0,
-        ack_to_next_trigger_delay_s= 180.0,
+        ack_to_next_trigger_delay_s= ACK_TO_NEXT_TRIGGER_DELAY_S,
         end_margin_s= 30.0,
         meta={"T_C":T,"flows":{"H2":H2, "N2": N2, "but": but, "CH4": CH4},}
     )
@@ -1184,7 +1185,7 @@ def hydrogen_pretreatment(
         hold_s= HYDROGEN_PRETREATMENT_HOLD_S,
         n_triggers= 3,
         start_delay_s= 0.0,
-        ack_to_next_trigger_delay_s= 180.0,
+        ack_to_next_trigger_delay_s= ACK_TO_NEXT_TRIGGER_DELAY_S,
         end_margin_s= 30.0,
         meta={"T_C":HYDROGEN_PRETREATMENT_TEMP,"flows":{"H2":HYDROGEN_PRETREATMENT_FLOW, "N2": 0.0, "but": 0.0, "CH4": 0.0}}
     )
