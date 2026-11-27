@@ -110,8 +110,7 @@ Each GC measurement is one **trigger / acknowledgement pair**, identified by a u
    matches the trigger's `run_id` exactly **and** `last_seen_epoch` is newer than both the
    trigger and the watcher state recorded just before the trigger. The OFAT and BO
    controllers also require `last_seen_session_id` to match their own `session_id`. The
-   controller then waits (180 s in the fixed-conditions controller,
-   `ACK_TO_NEXT_TRIGGER_DELAY_S` = 200 s in the OFAT and BO controllers) and drops the
+   controller then waits `ACK_TO_NEXT_TRIGGER_DELAY_S` seconds and drops the
    next trigger, up to three per hold (`GC_REPLICATES` in the OFAT and BO controllers).
 
 At the end of a run, or after an error, the controller writes one **GC Standby** trigger
